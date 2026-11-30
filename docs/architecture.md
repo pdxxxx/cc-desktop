@@ -131,7 +131,7 @@ type SessionEvent = {
 ### 4.2 发现与历史加载
 
 - 会话列表 = 扫描 `~/.claude/projects/*/*.jsonl` + 合并 MetaStore。按 mtime 排序，文件监听增量刷新。
-- **项目路径取自转录行内的 `cwd` 字段，不从目录名反推**。目录名编码有损（`D:\Workspace\maple` → `D--Work-my-app`，`-` 与路径分隔符无法区分）。
+- **项目路径取自转录行内的 `cwd` 字段，不从目录名反推**。目录名编码有损（`D:\Work\my-app` → `D--Work-my-app`，`-` 与路径分隔符无法区分）。
 - 转录文件是 CLI 的内部格式，不是稳定接口。**[已验证]** 其中大部分行并非对话：`queue-operation`、`attachment`、`api-request`、`api-request-shape`、`api-request-blob`、`last-prompt`、`atis-latch`、`tools-used`、`cost-state`。TranscriptReader 只取 `type` 为 `user` / `assistant` 且 `isSidechain` 为假的行，按 `parentUuid` 链还原顺序，其余忽略；任何一行解析失败都跳过，而不是让整个会话打不开。
 - 单个文件可能很大（实测一轮对话约 175 KB），列表页只读首尾若干行取标题和时间，正文分页懒加载。
 - 标题：MetaStore 自定义标题 > 转录中的 `last-prompt` / 首条用户消息截断。
